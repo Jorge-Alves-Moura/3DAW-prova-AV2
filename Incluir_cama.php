@@ -10,18 +10,25 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $posicao = trim($_POST["posicao"] ?? "");
 
     try {
-        // Verifica o maior ID de cama cadastrado
-        $stmt = $pdo->query("SELECT MAX(id_cama) AS maior_id FROM cama");
+        // Verifica o maior ID de cama dentro do quarto
+        $stmt = $pdo->prepare(
+            "SELECT MAX(id_cama) AS maior_id 
+             FROM cama 
+             WHERE id_quarto = ?"
+        );
+
+        $stmt->execute([$id_quarto]);
 
         $resultado = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // Se não houver camas, começa em 1
+        // Se for a primeira cama, começa em 1
         $id_cama = ($resultado['maior_id'] ?? 0) + 1;
 
         // Realiza a inclusão
         $stmt = $pdo->prepare(
-            "INSERT INTO cama (id_quarto, id_cama, tipo, altura, posicao, valor_cama, status_cama)
-             VALUES (?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO cama 
+            (id_quarto, id_cama, tipo, altura, posicao, valor_cama, status_cama) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)"
         );
 
         $stmt->execute([
@@ -40,5 +47,3 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         echo "Erro na inclusão: " . $e->getMessage();
     }
 }
-
-?>
