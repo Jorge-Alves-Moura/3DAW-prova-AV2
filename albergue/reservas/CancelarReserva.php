@@ -3,20 +3,31 @@ require_once "../conexao.php";
 
 if ($_SERVER['REQUEST_METHOD'] == 'GET' && isset($_GET["id"])) {
     $id = intval($_GET["id"]);
-    $perfil = $_SESSION["perfil"] ?? "CLIENTE";
+    $perfil = $_SESSION["perfil"] ?? "";
+    $idUsuario = $_SESSION["id_usuario"] ?? 0;
+
+    if ($idUsuario <= 0) {
+        echo "Faça login para cancelar a reserva.";
+        exit;
+    }
 
     $stmt = $pdo->prepare("SELECT * FROM reserva WHERE id = ?");
     $stmt->execute([$id]);
     $r = $stmt->fetch();
 
-    if (!$r) {
+    if (!$r || ($perfil != "ADMIN" && $r["id_usuario"] != $idUsuario)) {
         echo "Reserva não encontrada.";
         exit;
     }
 
-    // Cliente só cancela até 3 dias antes; Admin pode cancelar a qualquer momento
-    if ($perfil != "ADMIN" && time() > strtotime($r["data_inicio"] . " -3 days")) {
-        echo "Erro: Prazo de 3 dias antes do check-in encerrado.";
+    if ($r["status_reserva"] != "CONFIRMADA") {
+        echo "Erro: Reserva já cancelada.";
+        exit;
+    }
+
+    // Regra do minimundo: cancelamento somente até 3 dias antes do início do período
+    if (time() > strtotime($r["data_inicio"] . " -3 days")) {
+        echo "Erro: Cancelamento permitido apenas até 3 dias antes do início do período.";
         exit;
     }
 

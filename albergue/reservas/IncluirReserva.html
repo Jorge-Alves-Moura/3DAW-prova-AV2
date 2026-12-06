@@ -14,48 +14,52 @@
             xmlhttp.onreadystatechange = function () {
                 if (this.readyState == 4 && this.status == 200) {
                     console.log("Resposta chegou ok: " + this.responseText);
-                    document.getElementById("corpoCamas").innerHTML = this.responseText;
+                    document.getElementById("listaCamas").innerHTML = this.responseText;
+                    AtualizarTotal();
                 }
             };
             xmlhttp.open(
                 "GET",
-                "IncluirReserva.php?acao=buscar&data_inicio=" + encodeURIComponent(inicio) +
-                "&dias=" + encodeURIComponent(dias) +
+                "IncluirReserva.php?acao=consultar&data_inicio=" + encodeURIComponent(inicio) +
+                "&qtd_dias=" + encodeURIComponent(dias) +
                 "&banheiro=" + encodeURIComponent(banheiro),
                 true
             );
             xmlhttp.send();
         }
 
-        function MarcarQuarto(quarto) {
-            let checks = document.querySelectorAll(".chkCama");
-            checks.forEach(c => {
-                if (c.dataset.quarto == quarto && !c.disabled) c.checked = true;
+        function AtualizarTotal() {
+            let total = 0;
+            document.querySelectorAll("input[name='camas[]']:checked").forEach(c => {
+                total += parseFloat(c.dataset.valor);
             });
-        }
-
-        function MudarPagamento() {
-            let forma = document.getElementById("forma_pagamento").value;
-            document.getElementById("boxCartao").hidden = (forma != "CARTAO_CREDITO");
+            document.getElementById("total").innerHTML = "Total: R$ " + total.toFixed(2).replace(".", ",");
         }
 
         function ConfirmarReserva() {
             let inicio = document.getElementById("data_inicio").value;
             let dias = document.getElementById("dias").value;
-            let forma = document.getElementById("forma_pagamento").value;
             let cartao = document.getElementById("numero_cartao").value;
             let titular = document.getElementById("nome_titular").value;
             let parcelas = document.getElementById("parcelas").value;
 
             let camas = [];
-            document.querySelectorAll(".chkCama:checked").forEach(c => camas.push(c.value));
+            document.querySelectorAll("input[name='camas[]']:checked").forEach(c => camas.push(c.value));
 
             if (camas.length == 0) {
-                document.getElementById("resultado").innerHTML = "Resultado: Selecione pelo menos uma cama.";
+                document.getElementById("resultado").innerHTML = "Resultado: Selecione pelo menos uma vaga.";
                 return;
             }
 
             document.getElementById("resultado").innerHTML = "Processando reserva...";
+
+            let corpo = "acao=reservar" +
+                "&data_inicio=" + encodeURIComponent(inicio) +
+                "&qtd_dias=" + encodeURIComponent(dias) +
+                "&numero_cartao=" + encodeURIComponent(cartao) +
+                "&nome_titular=" + encodeURIComponent(titular) +
+                "&parcelas=" + encodeURIComponent(parcelas);
+            camas.forEach(c => corpo += "&camas[]=" + encodeURIComponent(c));
 
             let xmlhttp = new XMLHttpRequest();
             xmlhttp.onreadystatechange = function () {
@@ -68,15 +72,7 @@
 
             xmlhttp.open("POST", "IncluirReserva.php", true);
             xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-            xmlhttp.send(
-                "data_inicio=" + encodeURIComponent(inicio) +
-                "&dias=" + encodeURIComponent(dias) +
-                "&camas=" + encodeURIComponent(camas.join(",")) +
-                "&forma_pagamento=" + encodeURIComponent(forma) +
-                "&numero_cartao=" + encodeURIComponent(cartao) +
-                "&nome_titular=" + encodeURIComponent(titular) +
-                "&parcelas=" + encodeURIComponent(parcelas)
-            );
+            xmlhttp.send(corpo);
         }
     </script>
 </head>
@@ -102,39 +98,18 @@
                     </select>
                 </div>
             </div>
-            <input type="button" value="Buscar Camas" onclick="BuscarCamas()">
+            <input type="button" value="Buscar Vagas" onclick="BuscarCamas()">
         </section>
 
         <section>
-            <h2>Camas Disponíveis</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Sel.</th>
-                        <th>Cama</th>
-                        <th>Quarto (Vagas / Banheiro / Sol)</th>
-                        <th>Tipo</th>
-                        <th>Posição</th>
-                        <th>Obs.</th>
-                        <th>Diária</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="corpoCamas"></tbody>
-            </table>
+            <h2>Vagas Disponíveis</h2>
+            <div id="listaCamas"></div>
+            <h3 id="total">Total: R$ 0,00</h3>
         </section>
 
         <section>
-            <h2>Pagamento e Confirmação</h2>
-            <div class="campo">
-                <label>Forma de Pagamento:</label>
-                <select id="forma_pagamento" onchange="MudarPagamento()">
-                    <option value="CARTAO_CREDITO">Cartão de Crédito</option>
-                    <option value="PIX">PIX</option>
-                    <option value="CHEGADA">Pagar na Chegada</option>
-                </select>
-            </div>
-            <div id="boxCartao" class="grade">
+            <h2>Pagamento (Cartão de Crédito)</h2>
+            <div class="grade">
                 <div class="campo"><input type="text" id="numero_cartao" placeholder="Número do Cartão:"></div>
                 <div class="campo"><input type="text" id="nome_titular" placeholder="Nome no Cartão:"></div>
                 <div class="campo">

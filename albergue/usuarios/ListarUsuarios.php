@@ -1,6 +1,10 @@
 <?php
 require_once "../conexao.php";
 
+if (($_SESSION["perfil"] ?? "") != "ADMIN") {
+    die("Acesso restrito ao administrador.");
+}
+
 $stmt = $pdo->query("SELECT * FROM usuario ORDER BY nome ASC");
 
 while ($u = $stmt->fetch()) {

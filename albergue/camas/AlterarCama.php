@@ -1,6 +1,10 @@
 <?php
 require_once "../conexao.php";
 
+if (($_SESSION["perfil"] ?? "") != "ADMIN") {
+    die("Acesso restrito ao administrador.");
+}
+
 if ($_SERVER['REQUEST_METHOD'] == 'GET' && isset($_GET["id"])) {
     header("Content-Type: application/json; charset=utf-8");
     $id = trim($_GET["id"]);

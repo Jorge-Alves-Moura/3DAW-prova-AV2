@@ -1,6 +1,10 @@
 <?php
 require_once "../conexao.php";
 
+if (($_SESSION["perfil"] ?? "") != "ADMIN") {
+    die("Acesso restrito ao administrador.");
+}
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $perfil = $_POST["perfil"] ?? "CLIENTE";
     $nome   = trim($_POST["nome"] ?? "");

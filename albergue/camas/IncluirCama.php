@@ -1,6 +1,10 @@
 <?php
 require_once "../conexao.php";
 
+if (($_SESSION["perfil"] ?? "") != "ADMIN") {
+    die("Acesso restrito ao administrador.");
+}
+
 if ($_SERVER['REQUEST_METHOD'] == 'GET' && ($_GET["acao"] ?? "") == "quartos") {
     $stmt = $pdo->query("SELECT nome, capacidade FROM quarto ORDER BY nome");
     while ($q = $stmt->fetch()) {

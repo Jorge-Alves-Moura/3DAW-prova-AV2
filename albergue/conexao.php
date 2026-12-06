@@ -1,4 +1,5 @@
 <?php
+session_start();
 $host = "localhost";
 $banco = "albergue_sralmeida";
 $usuario = "root";
