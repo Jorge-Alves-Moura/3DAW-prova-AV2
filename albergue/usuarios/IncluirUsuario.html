@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Incluir Usuário</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function IncluirUsuario() {
+            let perfil = document.getElementById("perfil").value;
+            let nome = document.getElementById("nome").value;
+            let email = document.getElementById("email").value;
+            let senha = document.getElementById("senha").value;
+            let tipo = document.getElementById("tipo_documento").value;
+            let doc = document.getElementById("numero_documento").value;
+            let tel = document.getElementById("telefone").value;
+
+            document.getElementById("resultado").innerHTML = "Enviando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    document.getElementById("formUsuario").reset();
+                }
+            };
+
+            xmlhttp.open("POST", "IncluirUsuario.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "perfil=" + encodeURIComponent(perfil) +
+                "&nome=" + encodeURIComponent(nome) +
+                "&email=" + encodeURIComponent(email) +
+                "&senha=" + encodeURIComponent(senha) +
+                "&tipo_documento=" + encodeURIComponent(tipo) +
+                "&numero_documento=" + encodeURIComponent(doc) +
+                "&telefone=" + encodeURIComponent(tel)
+            );
+        }
+    </script>
+</head>
+<body>
+    <main class="estreito">
+        <section>
+            <h1>Incluir Usuário</h1>
+            <form id="formUsuario">
+                <div class="campo">
+                    <label>Perfil:</label>
+                    <select id="perfil">
+                        <option value="CLIENTE">Cliente</option>
+                        <option value="ADMIN">Administrador</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="text" id="nome" placeholder="Nome:"></div>
+                <div class="campo"><input type="text" id="email" placeholder="E-mail:"></div>
+                <div class="campo"><input type="password" id="senha" placeholder="Senha:"></div>
+                <div class="campo">
+                    <select id="tipo_documento">
+                        <option value="CPF">CPF</option>
+                        <option value="PASSAPORTE">Passaporte</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="text" id="numero_documento" placeholder="Número documento (Cliente):"></div>
+                <div class="campo"><input type="text" id="telefone" placeholder="Telefone:"></div>
+                <input type="button" value="Enviar" onclick="IncluirUsuario()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="ListarUsuarios.html">Voltar para Lista</a>
+        </section>
+    </main>
+</body>
+</html>

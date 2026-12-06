@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Reserva</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function BuscarCamas() {
+            let inicio = document.getElementById("data_inicio").value;
+            let dias = document.getElementById("dias").value;
+            let banheiro = document.getElementById("banheiro").value;
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("corpoCamas").innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open(
+                "GET",
+                "IncluirReserva.php?acao=buscar&data_inicio=" + encodeURIComponent(inicio) +
+                "&dias=" + encodeURIComponent(dias) +
+                "&banheiro=" + encodeURIComponent(banheiro),
+                true
+            );
+            xmlhttp.send();
+        }
+
+        function MarcarQuarto(quarto) {
+            let checks = document.querySelectorAll(".chkCama");
+            checks.forEach(c => {
+                if (c.dataset.quarto == quarto && !c.disabled) c.checked = true;
+            });
+        }
+
+        function MudarPagamento() {
+            let forma = document.getElementById("forma_pagamento").value;
+            document.getElementById("boxCartao").hidden = (forma != "CARTAO_CREDITO");
+        }
+
+        function ConfirmarReserva() {
+            let inicio = document.getElementById("data_inicio").value;
+            let dias = document.getElementById("dias").value;
+            let forma = document.getElementById("forma_pagamento").value;
+            let cartao = document.getElementById("numero_cartao").value;
+            let titular = document.getElementById("nome_titular").value;
+            let parcelas = document.getElementById("parcelas").value;
+
+            let camas = [];
+            document.querySelectorAll(".chkCama:checked").forEach(c => camas.push(c.value));
+
+            if (camas.length == 0) {
+                document.getElementById("resultado").innerHTML = "Resultado: Selecione pelo menos uma cama.";
+                return;
+            }
+
+            document.getElementById("resultado").innerHTML = "Processando reserva...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    BuscarCamas();
+                }
+            };
+
+            xmlhttp.open("POST", "IncluirReserva.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "data_inicio=" + encodeURIComponent(inicio) +
+                "&dias=" + encodeURIComponent(dias) +
+                "&camas=" + encodeURIComponent(camas.join(",")) +
+                "&forma_pagamento=" + encodeURIComponent(forma) +
+                "&numero_cartao=" + encodeURIComponent(cartao) +
+                "&nome_titular=" + encodeURIComponent(titular) +
+                "&parcelas=" + encodeURIComponent(parcelas)
+            );
+        }
+    </script>
+</head>
+<body>
+    <nav>
+        <span class="marca">Albergue Sr. Almeida</span>
+        <a href="IncluirReserva.html" class="ativo">Nova Reserva</a>
+        <a href="ListarReservas.html">Minhas Reservas</a>
+        <a href="../index.html">Sair</a>
+    </nav>
+    <main>
+        <section>
+            <h1>Consultar Vagas (Check-in / Check-out às 12h)</h1>
+            <div class="grade">
+                <div class="campo"><label>Entrada:</label><input type="date" id="data_inicio"></div>
+                <div class="campo"><label>Dias:</label><input type="number" id="dias" min="1" value="1"></div>
+                <div class="campo">
+                    <label>Banheiro:</label>
+                    <select id="banheiro">
+                        <option value="">Todos</option>
+                        <option value="1">Com banheiro</option>
+                        <option value="0">Sem banheiro</option>
+                    </select>
+                </div>
+            </div>
+            <input type="button" value="Buscar Camas" onclick="BuscarCamas()">
+        </section>
+
+        <section>
+            <h2>Camas Disponíveis</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sel.</th>
+                        <th>Cama</th>
+                        <th>Quarto (Vagas / Banheiro / Sol)</th>
+                        <th>Tipo</th>
+                        <th>Posição</th>
+                        <th>Obs.</th>
+                        <th>Diária</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoCamas"></tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Pagamento e Confirmação</h2>
+            <div class="campo">
+                <label>Forma de Pagamento:</label>
+                <select id="forma_pagamento" onchange="MudarPagamento()">
+                    <option value="CARTAO_CREDITO">Cartão de Crédito</option>
+                    <option value="PIX">PIX</option>
+                    <option value="CHEGADA">Pagar na Chegada</option>
+                </select>
+            </div>
+            <div id="boxCartao" class="grade">
+                <div class="campo"><input type="text" id="numero_cartao" placeholder="Número do Cartão:"></div>
+                <div class="campo"><input type="text" id="nome_titular" placeholder="Nome no Cartão:"></div>
+                <div class="campo">
+                    <select id="parcelas">
+                        <option value="1">1x</option>
+                        <option value="2">2x</option>
+                        <option value="3">3x</option>
+                    </select>
+                </div>
+            </div>
+            <input type="button" value="Confirmar Reserva" onclick="ConfirmarReserva()">
+            <h3 id="resultado">Resultado:</h3>
+        </section>
+    </main>
+</body>
+</html>

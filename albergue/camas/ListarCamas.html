@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Camas</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function ListarCamas() {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("corpoTabela").innerHTML = this.responseText;
+                } else if (this.readyState < 4) {
+                    console.log("Carregando: " + this.readyState);
+                } else {
+                    console.log("Requisição falhou: " + this.status);
+                }
+            };
+            xmlhttp.open("GET", "ListarCamas.php", true);
+            xmlhttp.send();
+        }
+
+        function ExcluirCama(id) {
+            if (!confirm("Excluir cama " + id + "?")) return;
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    ListarCamas();
+                }
+            };
+            xmlhttp.open("GET", "ExcluirCama.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+    </script>
+</head>
+<body onload="ListarCamas()">
+    <nav>
+        <span class="marca">Albergue Sr. Almeida (Admin)</span>
+        <a href="../quartos/ListarQuartos.html">Quartos</a>
+        <a href="ListarCamas.html" class="ativo">Camas</a>
+        <a href="../usuarios/ListarUsuarios.html">Usuários</a>
+        <a href="../reservas/ListarReservas.html">Reservas</a>
+        <a href="../index.html">Sair</a>
+    </nav>
+    <main>
+        <section>
+            <h1>Lista de Camas</h1>
+            <p><a href="IncluirCama.html"><button type="button">Nova Cama</button></a></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID da Cama</th>
+                        <th>Quarto</th>
+                        <th>Tipo</th>
+                        <th>Posição</th>
+                        <th>Diária</th>
+                        <th>Status</th>
+                        <th>Obs.</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+            </table>
+            <h3 id="resultado">Resultado:</h3>
+        </section>
+    </main>
+</body>
+</html>

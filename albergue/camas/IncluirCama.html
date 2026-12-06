@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Incluir Cama</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function CarregarQuartos() {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("nome_quarto").innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open("GET", "IncluirCama.php?acao=quartos", true);
+            xmlhttp.send();
+        }
+
+        function IncluirCama() {
+            let quarto = document.getElementById("nome_quarto").value;
+            let numero = document.getElementById("numero").value;
+            let tipo = document.getElementById("tipo").value;
+            let posicao = document.getElementById("posicao").value;
+            let valor = document.getElementById("valor").value;
+            let status = document.getElementById("status").value;
+            let obs = document.getElementById("observacoes").value;
+
+            document.getElementById("resultado").innerHTML = "Enviando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    document.getElementById("formCama").reset();
+                } else if (this.readyState < 4) {
+                    console.log("Carregando: " + this.readyState);
+                } else {
+                    console.log("Requisição falhou: " + this.status);
+                }
+            };
+
+            xmlhttp.open("POST", "IncluirCama.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "nome_quarto=" + encodeURIComponent(quarto) +
+                "&numero=" + encodeURIComponent(numero) +
+                "&tipo=" + encodeURIComponent(tipo) +
+                "&posicao=" + encodeURIComponent(posicao) +
+                "&valor=" + encodeURIComponent(valor) +
+                "&status=" + encodeURIComponent(status) +
+                "&observacoes=" + encodeURIComponent(obs)
+            );
+        }
+    </script>
+</head>
+<body onload="CarregarQuartos()">
+    <main class="estreito">
+        <section>
+            <h1>Incluir Cama</h1>
+            <form id="formCama">
+                <div class="campo">
+                    <label>Quarto:</label>
+                    <select id="nome_quarto"></select>
+                </div>
+                <div class="campo">
+                    <label>Número da cama no quarto:</label>
+                    <input type="number" id="numero" min="1" placeholder="Ex: 1">
+                </div>
+                <div class="campo">
+                    <label>Tipo:</label>
+                    <select id="tipo">
+                        <option value="SOLTEIRO">Solteiro</option>
+                        <option value="BELICHE_SUPERIOR">Beliche Superior</option>
+                        <option value="BELICHE_INFERIOR">Beliche Inferior</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Posição:</label>
+                    <select id="posicao">
+                        <option value="PERTO_JANELA">Perto da janela</option>
+                        <option value="PERTO_PORTA">Perto da porta</option>
+                        <option value="CENTRO">Centro do quarto</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Valor da diária (R$):</label>
+                    <input type="number" step="0.01" id="valor" placeholder="Ex: 45.00">
+                </div>
+                <div class="campo">
+                    <label>Status:</label>
+                    <select id="status">
+                        <option value="ATIVA">Ativa</option>
+                        <option value="MANUTENCAO">Em manutenção</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <input type="text" id="observacoes" placeholder="Observações:">
+                </div>
+                <input type="button" value="Enviar" onclick="IncluirCama()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="ListarCamas.html">Voltar para Lista</a>
+        </section>
+    </main>
+</body>
+</html>

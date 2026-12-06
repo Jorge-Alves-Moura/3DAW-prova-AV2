@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Alterar Cama</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function BuscarCama() {
+            let id = document.getElementById("id").value;
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    let dados = JSON.parse(this.responseText);
+                    if (dados.encontrado) {
+                        document.getElementById("tipo").value = dados.tipo;
+                        document.getElementById("posicao").value = dados.posicao;
+                        document.getElementById("valor").value = dados.valor;
+                        document.getElementById("status").value = dados.status;
+                        document.getElementById("observacoes").value = dados.observacoes;
+                    } else {
+                        document.getElementById("resultado").innerHTML = "Resultado: Cama não encontrada.";
+                    }
+                }
+            };
+            xmlhttp.open("GET", "AlterarCama.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+
+        function AlterarCama() {
+            let id = document.getElementById("id").value;
+            let tipo = document.getElementById("tipo").value;
+            let posicao = document.getElementById("posicao").value;
+            let valor = document.getElementById("valor").value;
+            let status = document.getElementById("status").value;
+            let obs = document.getElementById("observacoes").value;
+
+            document.getElementById("resultado").innerHTML = "Alterando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                }
+            };
+            xmlhttp.open("POST", "AlterarCama.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "id=" + encodeURIComponent(id) +
+                "&tipo=" + encodeURIComponent(tipo) +
+                "&posicao=" + encodeURIComponent(posicao) +
+                "&valor=" + encodeURIComponent(valor) +
+                "&status=" + encodeURIComponent(status) +
+                "&observacoes=" + encodeURIComponent(obs)
+            );
+        }
+
+        function CarregarDaUrl() {
+            let params = new URLSearchParams(window.location.search);
+            if (params.has("id")) {
+                document.getElementById("id").value = params.get("id");
+                BuscarCama();
+            }
+        }
+    </script>
+</head>
+<body onload="CarregarDaUrl()">
+    <main class="estreito">
+        <section>
+            <h1>Alterar Cama</h1>
+            <form id="formAlterar">
+                <div class="campo">
+                    <input type="text" id="id" placeholder="ID da cama (ex: Quarto 1-01):">
+                    <input type="button" value="Buscar" onclick="BuscarCama()">
+                </div>
+                <div class="campo">
+                    <select id="tipo">
+                        <option value="SOLTEIRO">Solteiro</option>
+                        <option value="BELICHE_SUPERIOR">Beliche Superior</option>
+                        <option value="BELICHE_INFERIOR">Beliche Inferior</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <select id="posicao">
+                        <option value="PERTO_JANELA">Perto da janela</option>
+                        <option value="PERTO_PORTA">Perto da porta</option>
+                        <option value="CENTRO">Centro do quarto</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="number" step="0.01" id="valor" placeholder="Valor diária:"></div>
+                <div class="campo">
+                    <select id="status">
+                        <option value="ATIVA">Ativa</option>
+                        <option value="MANUTENCAO">Em manutenção</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="text" id="observacoes" placeholder="Observações:"></div>
+                <input type="button" value="Alterar" onclick="AlterarCama()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="ListarCamas.html">Voltar para Lista</a>
+        </section>
+    </main>
+</body>
+</html>

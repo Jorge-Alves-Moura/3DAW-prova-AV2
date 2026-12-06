@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Albergue Sr. Almeida - Login</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <script>
+        function Entrar() {
+            let email = document.getElementById("email").value;
+            let senha = document.getElementById("senha").value;
+
+            document.getElementById("resultado").innerHTML = "Verificando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    let dados = JSON.parse(this.responseText);
+                    if (dados.ok) {
+                        if (dados.perfil == "ADMIN") {
+                            window.location.href = "quartos/ListarQuartos.html";
+                        } else {
+                            window.location.href = "reservas/IncluirReserva.html";
+                        }
+                    } else {
+                        document.getElementById("resultado").innerHTML = "Resultado: " + dados.msg;
+                    }
+                } else if (this.readyState < 4) {
+                    console.log("Carregando: " + this.readyState);
+                } else {
+                    console.log("Requisição falhou: " + this.status);
+                }
+            };
+
+            xmlhttp.open("POST", "login.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send("email=" + encodeURIComponent(email) + "&senha=" + encodeURIComponent(senha));
+        }
+    </script>
+</head>
+<body>
+    <main class="estreito">
+        <section>
+            <h1>Albergue do Sr. Almeida</h1>
+            <form name="formLogin" id="formLogin">
+                <div class="campo">
+                    <label>E-mail:</label>
+                    <input type="text" id="email" placeholder="E-mail:">
+                </div>
+                <div class="campo">
+                    <label>Senha:</label>
+                    <input type="password" id="senha" placeholder="Senha:">
+                </div>
+                <input type="button" value="Entrar" onclick="Entrar()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="cadastro.html">Criar conta de Cliente</a>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Quartos</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function ListarQuartos() {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("corpoTabela").innerHTML = this.responseText;
+                } else if (this.readyState < 4) {
+                    console.log("Carregando: " + this.readyState);
+                } else {
+                    console.log("Requisição falhou: " + this.status);
+                }
+            };
+            xmlhttp.open("GET", "ListarQuartos.php", true);
+            xmlhttp.send();
+        }
+
+        function ExcluirQuarto(nome) {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    ListarQuartos();
+                } else if (this.readyState < 4) {
+                    console.log("Carregando: " + this.readyState);
+                } else {
+                    console.log("Requisição falhou: " + this.status);
+                }
+            };
+            xmlhttp.open("GET", "ExcluirQuarto.php?nome=" + encodeURIComponent(nome), true);
+            xmlhttp.send();
+        }
+    </script>
+</head>
+<body onload="ListarQuartos()">
+    <nav>
+        <span class="marca">Albergue Sr. Almeida (Admin)</span>
+        <a href="ListarQuartos.html" class="ativo">Quartos</a>
+        <a href="../reservas/ListarReservas.html">Reservas</a>
+        <a href="../index.html">Sair</a>
+    </nav>
+    <main>
+        <section>
+            <h1>Lista de Quartos</h1>
+            <p><a href="IncluirQuarto.html"><button type="button">Novo Quarto</button></a></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Capacidade</th>
+                        <th>Banheiro</th>
+                        <th>Incidência Sol</th>
+                        <th>Descrição</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+            </table>
+            <h3 id="resultado">Resultado:</h3>
+        </section>
+    </main>
+</body>
+</html>

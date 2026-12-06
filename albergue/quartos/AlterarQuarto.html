@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Alterar Quarto</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function BuscarQuarto() {
+            let nome = document.getElementById("nome").value;
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    let dados = JSON.parse(this.responseText);
+                    if (dados.encontrado) {
+                        document.getElementById("capacidade").value = dados.capacidade;
+                        document.getElementById("incidencia_sol").value = dados.incidencia_sol;
+                        document.getElementById("descricao").value = dados.descricao;
+                    } else {
+                        document.getElementById("resultado").innerHTML = "Resultado: Quarto não encontrado.";
+                    }
+                }
+            };
+            xmlhttp.open("GET", "AlterarQuarto.php?nome=" + encodeURIComponent(nome), true);
+            xmlhttp.send();
+        }
+
+        function AlterarQuarto() {
+            let nome = document.getElementById("nome").value;
+            let cap = document.getElementById("capacidade").value;
+            let sol = document.getElementById("incidencia_sol").value;
+            let desc = document.getElementById("descricao").value;
+
+            document.getElementById("resultado").innerHTML = "Alterando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                }
+            };
+            xmlhttp.open("POST", "AlterarQuarto.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "nome=" + encodeURIComponent(nome) +
+                "&capacidade=" + encodeURIComponent(cap) +
+                "&incidencia_sol=" + encodeURIComponent(sol) +
+                "&descricao=" + encodeURIComponent(desc)
+            );
+        }
+
+        function CarregarDaUrl() {
+            let params = new URLSearchParams(window.location.search);
+            if (params.has("nome")) {
+                document.getElementById("nome").value = params.get("nome");
+                BuscarQuarto();
+            }
+        }
+    </script>
+</head>
+<body onload="CarregarDaUrl()">
+    <main class="estreito">
+        <section>
+            <h1>Alterar Quarto</h1>
+            <form id="formAlterar">
+                <div class="campo">
+                    <input type="text" id="nome" placeholder="Nome do quarto:">
+                    <input type="button" value="Buscar" onclick="BuscarQuarto()">
+                </div>
+                <div class="campo">
+                    <select id="capacidade">
+                        <option value="4">4 vagas</option>
+                        <option value="8">8 vagas</option>
+                        <option value="12">12 vagas</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <select id="incidencia_sol">
+                        <option value="MANHA">Sol da manhã</option>
+                        <option value="TARDE">Sol da tarde</option>
+                        <option value="SEM_SOL">Não pega sol</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="text" id="descricao" placeholder="Descrição:"></div>
+                <input type="button" value="Alterar" onclick="AlterarQuarto()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="ListarQuartos.html">Voltar para Lista</a>
+        </section>
+    </main>
+</body>
+</html>

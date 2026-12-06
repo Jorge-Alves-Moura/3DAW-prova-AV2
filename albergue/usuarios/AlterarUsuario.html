@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Alterar Usuário</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function BuscarUsuario() {
+            let id = document.getElementById("id").value;
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    let dados = JSON.parse(this.responseText);
+                    if (dados.encontrado) {
+                        document.getElementById("perfil").value = dados.perfil;
+                        document.getElementById("nome").value = dados.nome;
+                        document.getElementById("email").value = dados.email;
+                        document.getElementById("tipo_documento").value = dados.tipo_documento || "CPF";
+                        document.getElementById("numero_documento").value = dados.numero_documento || "";
+                        document.getElementById("telefone").value = dados.telefone || "";
+                    } else {
+                        document.getElementById("resultado").innerHTML = "Resultado: Usuário não encontrado.";
+                    }
+                }
+            };
+            xmlhttp.open("GET", "AlterarUsuario.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+
+        function AlterarUsuario() {
+            let id = document.getElementById("id").value;
+            let perfil = document.getElementById("perfil").value;
+            let nome = document.getElementById("nome").value;
+            let email = document.getElementById("email").value;
+            let senha = document.getElementById("senha").value;
+            let tipo = document.getElementById("tipo_documento").value;
+            let doc = document.getElementById("numero_documento").value;
+            let tel = document.getElementById("telefone").value;
+
+            document.getElementById("resultado").innerHTML = "Alterando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                }
+            };
+            xmlhttp.open("POST", "AlterarUsuario.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "id=" + encodeURIComponent(id) +
+                "&perfil=" + encodeURIComponent(perfil) +
+                "&nome=" + encodeURIComponent(nome) +
+                "&email=" + encodeURIComponent(email) +
+                "&senha=" + encodeURIComponent(senha) +
+                "&tipo_documento=" + encodeURIComponent(tipo) +
+                "&numero_documento=" + encodeURIComponent(doc) +
+                "&telefone=" + encodeURIComponent(tel)
+            );
+        }
+
+        function CarregarDaUrl() {
+            let params = new URLSearchParams(window.location.search);
+            if (params.has("id")) {
+                document.getElementById("id").value = params.get("id");
+                BuscarUsuario();
+            }
+        }
+    </script>
+</head>
+<body onload="CarregarDaUrl()">
+    <main class="estreito">
+        <section>
+            <h1>Alterar Usuário</h1>
+            <form id="formAlterar">
+                <div class="campo">
+                    <input type="text" id="id" placeholder="ID:">
+                    <input type="button" value="Buscar" onclick="BuscarUsuario()">
+                </div>
+                <div class="campo">
+                    <select id="perfil">
+                        <option value="CLIENTE">Cliente</option>
+                        <option value="ADMIN">Administrador</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="text" id="nome" placeholder="Nome:"></div>
+                <div class="campo"><input type="text" id="email" placeholder="E-mail:"></div>
+                <div class="campo"><input type="password" id="senha" placeholder="Nova senha (opcional):"></div>
+                <div class="campo">
+                    <select id="tipo_documento">
+                        <option value="CPF">CPF</option>
+                        <option value="PASSAPORTE">Passaporte</option>
+                    </select>
+                </div>
+                <div class="campo"><input type="text" id="numero_documento" placeholder="Número documento:"></div>
+                <div class="campo"><input type="text" id="telefone" placeholder="Telefone:"></div>
+                <input type="button" value="Alterar" onclick="AlterarUsuario()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="ListarUsuarios.html">Voltar para Lista</a>
+        </section>
+    </main>
+</body>
+</html>

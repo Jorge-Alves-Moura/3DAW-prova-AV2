@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Alterar Reserva</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function BuscarReserva() {
+            let id = document.getElementById("id").value;
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    let dados = JSON.parse(this.responseText);
+                    if (dados.encontrado) {
+                        document.getElementById("data_inicio").value = dados.data_inicio;
+                        document.getElementById("dias").value = dados.qtd_dias;
+                    } else {
+                        document.getElementById("resultado").innerHTML = "Resultado: Reserva não encontrada.";
+                    }
+                }
+            };
+            xmlhttp.open("GET", "AlterarReserva.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+
+        function AlterarReserva() {
+            let id = document.getElementById("id").value;
+            let inicio = document.getElementById("data_inicio").value;
+            let dias = document.getElementById("dias").value;
+
+            document.getElementById("resultado").innerHTML = "Alterando...";
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                }
+            };
+            xmlhttp.open("POST", "AlterarReserva.php", true);
+            xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xmlhttp.send(
+                "id=" + encodeURIComponent(id) +
+                "&data_inicio=" + encodeURIComponent(inicio) +
+                "&dias=" + encodeURIComponent(dias)
+            );
+        }
+
+        function CarregarDaUrl() {
+            let params = new URLSearchParams(window.location.search);
+            if (params.has("id")) {
+                document.getElementById("id").value = params.get("id");
+                BuscarReserva();
+            }
+        }
+    </script>
+</head>
+<body onload="CarregarDaUrl()">
+    <main class="estreito">
+        <section>
+            <h1>Alterar Período da Reserva</h1>
+            <form id="formAlterar">
+                <div class="campo">
+                    <input type="text" id="id" placeholder="ID da Reserva:">
+                    <input type="button" value="Buscar" onclick="BuscarReserva()">
+                </div>
+                <div class="campo"><label>Nova Entrada:</label><input type="date" id="data_inicio"></div>
+                <div class="campo"><label>Dias:</label><input type="number" id="dias" min="1"></div>
+                <input type="button" value="Alterar" onclick="AlterarReserva()">
+            </form>
+            <h3 id="resultado">Resultado:</h3>
+            <a href="ListarReservas.html">Voltar para Lista</a>
+        </section>
+    </main>
+</body>
+</html>

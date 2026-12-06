@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Usuários</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function ListarUsuarios() {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("corpoTabela").innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open("GET", "ListarUsuarios.php", true);
+            xmlhttp.send();
+        }
+
+        function ExcluirUsuario(id) {
+            if (!confirm("Excluir usuário #" + id + "?")) return;
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    console.log("Resposta chegou ok: " + this.responseText);
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    ListarUsuarios();
+                }
+            };
+            xmlhttp.open("GET", "ExcluirUsuario.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+    </script>
+</head>
+<body onload="ListarUsuarios()">
+    <nav>
+        <span class="marca">Albergue Sr. Almeida (Admin)</span>
+        <a href="../quartos/ListarQuartos.html">Quartos</a>
+        <a href="../camas/ListarCamas.html">Camas</a>
+        <a href="ListarUsuarios.html" class="ativo">Usuários</a>
+        <a href="../reservas/ListarReservas.html">Reservas</a>
+        <a href="../index.html">Sair</a>
+    </nav>
+    <main>
+        <section>
+            <h1>Lista de Usuários (Clientes e Admins)</h1>
+            <p><a href="IncluirUsuario.html"><button type="button">Novo Usuário</button></a></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Perfil</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Documento</th>
+                        <th>Telefone</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+            </table>
+            <h3 id="resultado">Resultado:</h3>
+        </section>
+    </main>
+</body>
+</html>
