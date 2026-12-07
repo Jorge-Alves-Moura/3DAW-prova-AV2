@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Reservas (Admin)</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function ListarReservas() {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("corpoTabela").innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open("GET", "ListarReservas-admin.php", true);
+            xmlhttp.send();
+        }
+
+        function CancelarReserva(id) {
+            if (!confirm("Confirma o cancelamento administrativo desta reserva?")) return;
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    ListarReservas();
+                }
+            };
+            xmlhttp.open("GET", "CancelarReserva.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body onload="ListarReservas()">
+    <nav>
+        <span class="marca">Albergue Sr. Almeida (Admin)</span>
+        <a href="../quartos/ListarQuartos.html" class="ativo">Quartos</a>
+        <a href="../camas/ListarCamas.html">Camas</a>
+        <a href="../usuarios/ListarUsuarios.html">Usuários</a>
+        <a href="ListarReservas-admin.html">Reservas</a>
+        <a href="../index.html">Sair</a>
+    </nav>
+    <main>
+        <section>
+            <h1>Todas as Reservas</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pedido / Hóspede</th>
+                        <th>Cama</th>
+                        <th>Período</th>
+                        <th>Pagamento</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+            </table>
+            <h3 id="resultado">Resultado:</h3>
+        </section>
+    </main>
+</body>
+
+</html>
