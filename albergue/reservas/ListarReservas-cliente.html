@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Reservas</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <script>
+        function ListarReservas() {
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("corpoTabela").innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open("GET", "ListarReservas-cliente.php", true);
+            xmlhttp.send();
+        }
+
+        function CancelarReserva(id) {
+            if (!confirm("Confirma o cancelamento desta reserva?")) return;
+
+            let xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("resultado").innerHTML = "Resultado: " + this.responseText;
+                    ListarReservas();
+                }
+            };
+            xmlhttp.open("GET", "CancelarReserva.php?id=" + encodeURIComponent(id), true);
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body onload="ListarReservas()">
+    <nav>
+        <span class="marca">Albergue Sr. Almeida</span>
+        <a href="IncluirReserva.html" class="ativo">Nova Reserva</a>
+        <a href="ListarReservas-cliente.html">Reservas</a>
+        <a href="../index.html">Sair</a>
+    </nav>
+    <main>
+        <section>
+            <h1>Minhas Reservas</h1>
+            <p><a href="IncluirReserva.html"><button type="button">Fazer Nova Reserva</button></a></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pedido</th>
+                        <th>Cama</th>
+                        <th>Período</th>
+                        <th>Pagamento</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+            </table>
+            <h3 id="resultado">Resultado:</h3>
+        </section>
+    </main>
+</body>
+</html>
